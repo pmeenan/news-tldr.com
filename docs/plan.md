@@ -528,3 +528,11 @@ gantt
   through real Gemini; nine calls cost $0.0085943 under `routing_evaluation`.
   The combined dry run was blocked by the existing scheduled pipeline lock; no
   lock was bypassed. Newly started pipeline processes load the enabled route.
+
+### December 5 credit-backed routing
+
+- [x] Enable tested Luna/Haiku routine routes and Terra/Sonnet filtering, evidence and review routes.
+- [x] Escalate the existing single rejected-draft rewrite to Terra; retain independent Sonnet verification.
+- [x] Add cross-provider fallback, shared concurrency/cooldowns and complete returned-usage accounting.
+- [x] Preserve Jev priority, validation and explicit evaluation pins; provide a rollback switch.
+- [ ] Observe a complete scheduled day for provider spend, fallback share and completion throughput.

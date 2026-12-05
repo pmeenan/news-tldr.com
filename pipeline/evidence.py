@@ -6,7 +6,7 @@ import json
 import re
 from typing import Any
 
-from pipeline.llm import generate_validated_json
+from pipeline.llm import generate_validated_json, llm_client_for_role
 
 EVIDENCE_VERSION = "editorial-evidence-v3"
 REVIEW_VERSION = "editorial-verification-v2"
@@ -309,7 +309,7 @@ def verify_story(
     retried_results: list[Any] = []
     feedback = ""
     for attempt in range(2):
-        result = client.generate_json(
+        result = llm_client_for_role(client, "verification").generate_json(
             system_instruction=(
                 "Independently verify a news draft against quoted evidence. Do not trust the draft's assertions."
             ),

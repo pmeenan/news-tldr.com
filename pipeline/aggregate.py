@@ -1808,7 +1808,7 @@ def group_articles_with_gemini(
         articles, mode=mode, valid_categories=valid_categories, active_events=active_events
     )
     last_error: ValueError | None = None
-    client = validation_session(client)
+    client = validation_session(llm_client_for_role(client, "grouping"))
     discarded: list[dict[str, Any]] = []
     for attempt in range(2):
         prompt = base_prompt

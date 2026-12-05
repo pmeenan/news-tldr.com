@@ -938,7 +938,7 @@ def generate_story(
     records: list[dict[str, Any]] = []
     def record(result: GeminiResult, version: str) -> None:
         records.append({"model": result.model, "prompt_version": version, "usage": result.usage})
-    extractor = validation_session(evidence_client or client)
+    extractor = validation_session(llm_client_for_role(evidence_client or client, "evidence"))
     verifier = verification_client or client
     try:
         if gate_client is not None and previous and isinstance(previous.get("evidence_verification"), dict):
@@ -967,7 +967,8 @@ def generate_story(
                     # full-Flash client one attempt before failing the story.
                     if pending := getattr(retry_exc, "editorial_unrecorded_result", None):
                         record(*pending)
-                    ledger, evidence_result = collect_evidence(event, client, feedback=str(retry_exc))
+                    ledger, evidence_result = collect_evidence(
+                        event, llm_client_for_role(client, "evidence"), feedback=str(retry_exc))
             record(evidence_result, EVIDENCE_VERSION)
             if cache_path is not None:
                 atomic_write_json(cache_path, {"signature": evidence_input_signature(event), "ledger": ledger,
@@ -1055,7 +1056,8 @@ def _request_editorial_story(
             " Some reporting may discuss abuse or other sensitive events; summarize it clinically "
             "without adding graphic detail."
         )
-    return llm_client_for_role(client, "framing" if framing_eligible else "draft").generate_json(
+    role = "draft_repair" if feedback else ("framing" if framing_eligible else "draft")
+    return llm_client_for_role(client, role).generate_json(
         system_instruction=system_instruction,
         prompt=_build_editorial_prompt(event, include_article_text=not ledger)
         + "\nUse ONLY claims supported by this verified ledger. "

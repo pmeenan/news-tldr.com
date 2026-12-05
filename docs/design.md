@@ -976,6 +976,48 @@ endpoint. The explicit `openrouter` backend does not fall back to other models o
 direct Gemini.
 Local models remain evaluation-only and are not a configured runtime fallback.
 
+## Credit-backed production routing — December 5, 2026
+
+`llm.credit_routing.enabled` now selects direct OpenAI/Anthropic routes for
+implicit production clients, ahead of the previous free-first/Haiku policy.
+Jev remains first for duplicate decisions, and optional local curation is unchanged.
+Explicit backend/model selections remain pinned for evaluations.
+
+| Role | Route before existing Gemini fallback |
+| --- | --- |
+| Digestion, grouping, drafts, framing, curation and other routine work | Luna high → Haiku high → Terra high → Sonnet high |
+| Article filtering | Terra medium → Sonnet high |
+| Evidence extraction and rejected-draft rewrite | Terra high → Sonnet high |
+| Verification, coherence, membership and Jev's duplicate fallback | Sonnet high → Terra high |
+
+Each model/effort profile is attempted at most once per route. API, transport, schema and
+supplied domain-validator failures advance the chain. A valid negative review
+is authoritative: the existing single draft repair uses Terra, then independent
+Sonnet verification. Existing eligibility, factual checks and repair limits remain.
+
+`pipeline/credit_routing.py` uses the existing httpx dependency and keys from
+`OPENAI_API_KEY` and `ANTHROPIC_API_KEY` (or `CLAUDE_API_KEY`). Role views share
+transport; process-wide provider gates permit six simultaneous requests, with
+30-second admission and 120-second HTTP timeouts. Transport/status failures cool
+the affected model for 60 seconds; authentication/billing HTTP 401/402/403 cool
+the account for one hour. Retry-After can extend either cooldown. Missing keys
+skip that provider. Schema/domain failures fall through without disabling a
+provider for unrelated inputs. Gemini remains the final existing purpose-specific
+chain. Valid rejections do not trigger fallback to another reviewer.
+
+Usage includes cached reads/writes and reasoning tokens without double billing;
+returned but rejected responses retain their charges. Prices are recorded in the
+adapter's profiles. The $200/month per-provider credits are not a hard application
+spending cap: fallback handles provider errors, but automatic paid overage is
+controlled by the provider account's billing settings. No new monthly budget
+reset or billing-cycle assumptions are introduced.
+
+Set `CREDIT_ROUTING_DISABLED=1` or disable `llm.credit_routing.enabled` to restore
+the previous free-first/role-scoped Haiku policy. Running processes retain loaded
+clients; new clients use the configuration. No dependency or schema change.
+
+The following describes the retained legacy policy when credit routing is disabled.
+
 With `free-first`, bulk work tries `nvidia/nemotron-3-super-120b-a12b:free`
 before its paid route. Selected paid roles use Claude Haiku 5.5 before the
 unchanged purpose-specific Gemini chain; other roles still use Gemini directly.

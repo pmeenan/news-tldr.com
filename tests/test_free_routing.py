@@ -28,6 +28,7 @@ PARAMS = ["response_format", "structured_outputs", "reasoning"]
 
 @pytest.fixture(autouse=True)
 def environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CREDIT_ROUTING_DISABLED", "1")
     monkeypatch.setattr("pipeline.llm.load_dotenv", lambda: {})
     monkeypatch.setattr("pipeline.openrouter.load_dotenv", lambda: {})
     for name in list(os.environ):

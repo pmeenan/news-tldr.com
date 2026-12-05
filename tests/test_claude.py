@@ -64,7 +64,8 @@ def client(handler, fallback=None):
                                transport=httpx.MockTransport(handler))
 
 
-@pytest.mark.parametrize(('role', 'effort'), [('digest', 'high'), ('filter', 'medium'), ('draft', 'high')])
+@pytest.mark.parametrize(('role', 'effort'), [
+    ('digest', 'high'), ('filter', 'medium'), ('draft', 'high'), ('draft_repair', 'high')])
 def test_request_and_thinking_accounting(role, effort):
     def handle(req):
         body = json.loads(req.content)

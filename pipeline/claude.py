@@ -110,6 +110,9 @@ class ClaudeRoutingClient:
             settings.get("timeout_seconds", 120), connect=15), trust_env=False)
 
     def for_role(self, role: str) -> Any:
+        # Preserve the legacy draft route when credit-backed escalation is disabled.
+        if role == "draft_repair":
+            role = "draft"
         effort = self.settings.get("roles", {}).get(role)
         if effort not in {"medium", "high"}:
             return self.fallback

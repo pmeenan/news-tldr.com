@@ -16,6 +16,7 @@ from pipeline.paths import PROJECT_ROOT
 
 if TYPE_CHECKING:
     from pipeline.claude import ClaudeRoutingClient
+    from pipeline.credit_routing import CreditRoutingClient
     from pipeline.free_routing import FreeFirstClient
     from pipeline.openrouter import OpenRouterClient
 
@@ -630,7 +631,8 @@ def create_llm_client(
     stage: str, *, backend: str | None = None, model: str | None = None,
     include_lite: bool = False, purpose: str | None = None, last_resort: bool = False,
     progress: Callable[[str], None] | None = None,
-) -> GeminiClient | FallbackGeminiClient | OpenRouterClient | FreeFirstClient | ClaudeRoutingClient:
+) -> (GeminiClient | FallbackGeminiClient | OpenRouterClient | FreeFirstClient
+      | ClaudeRoutingClient | CreditRoutingClient):
     """Select an opt-in backend; direct Gemini retains its existing default chains.
 
     An explicit model pins an evaluation to that model without model fallbacks.
@@ -642,6 +644,16 @@ def create_llm_client(
         raise ValueError("stage must be 'bulk' or 'review'")
     selected = (backend or os.environ.get(f"LLM_{stage.upper()}_BACKEND")
                 or os.environ.get("LLM_BACKEND") or "gemini").strip().lower()
+    if backend is None and model is None and selected in {"gemini", "free-first"}:
+        from pipeline.config import load_pipeline_config
+
+        credits = load_pipeline_config().llm.get("credit_routing") or {}
+        if credits.get("enabled") and os.environ.get("CREDIT_ROUTING_DISABLED") != "1":
+            from pipeline.credit_routing import CreditRoutingClient
+
+            return CreditRoutingClient(create_gemini_client(
+                stage, include_lite=include_lite, purpose=purpose, last_resort=last_resort, progress=progress,
+            ), credits, role=purpose or ("digest" if stage == "bulk" else "coherence"), progress=progress)
     if selected == "free-first":
         from pipeline.config import load_pipeline_config
         from pipeline.free_routing import FreeFirstClient

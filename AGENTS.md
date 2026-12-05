@@ -34,6 +34,31 @@ This file serves as the coordinator and handoff state for AI agents working on t
 
 ## Current State & Handoff
 
+### State on December 5, 2026 (OpenAI/Anthropic Credit Routing)
+
+- Enabled `llm.credit_routing`: routine Luna high → Haiku high → Terra high →
+  Sonnet high; filtering Terra medium → Sonnet; evidence/rewrite Terra high →
+  Sonnet; verification/coherence/membership Sonnet high → Terra. Existing Gemini
+  chains remain last; Jev retains duplicate priority. Credit routing supersedes
+  free-first for implicit clients; explicit evaluation pins remain unchanged.
+- Valid review rejection retains the existing single rewrite, now on Terra,
+  followed by independent Sonnet verification. Schema/domain/provider errors
+  fall through; paid rejected responses retain accounting. Shared provider
+  concurrency is six, with bounded admission/HTTP timeouts and cooldowns.
+- Roll back with `CREDIT_ROUTING_DISABLED=1` or config `enabled=false` to restore
+  the retained free-first/Haiku routes. API credit exhaustion errors fall through;
+  the application does not enforce a $200 calendar-month spending cap.
+- Eight isolated live role cases passed (nine returned calls including a Terra
+  filtering validation failure recovered by Sonnet), costing $0.0142584 OpenAI
+  and $0.017 Anthropic, recorded as routing_evaluation. No articles/events changed.
+  Results: `data/evaluations/provider-credit-20261205/production-smoke.json`.
+- Verification: 590 tests, Ruff, compileall and whitespace checks passed.
+  Artifact validation passed with zero errors. The full pipeline dry run was
+  refused by the active scheduled process lock; do not bypass it. Existing
+  processes retain loaded clients. Observe next scheduled runs for spending,
+  fallback share and throughput. No dependencies/schema changes; source uncommitted.
+
+
 ### State on September 19, 2026 (Jev Production Duplicate Review)
 
 - User accepted the live shadow quality/cost tradeoff after review of all 31

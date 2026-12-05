@@ -12,7 +12,8 @@ The pipeline is a Python CLI running on one persistent host. It uses:
 - SQLite at `data/state/pipeline.db` for durable state, incremental selection,
   checkpoints, run history, errors, and LLM usage.
 - JSON under `data/` for inspectable article, event, and story artifacts.
-- Direct Gemini Developer API requests through pooled `httpx` HTTP/1.1 clients.
+- Direct OpenAI/Anthropic requests through pooled `httpx` clients, with Gemini
+  last in the configured role chains. See [credit routing](../README.md#credit-backed-production-routing--december-5-2026).
 - A dependency-free Python renderer that generates static HTML, CSS, JavaScript,
   and public JSON in `dist/`.
 - Nginx as the static origin, with Cloudflare caching generated HTML for ten

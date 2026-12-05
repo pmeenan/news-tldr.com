@@ -197,6 +197,75 @@
         "output": 0.5,
         "long_context_multiplier": 5
       }
+    },
+    "credit_routing": {
+      "enabled": true,
+      "timeout_seconds": 120,
+      "max_output_tokens": 16384,
+      "max_in_flight_per_provider": 6,
+      "queue_timeout_seconds": 30,
+      "cooldown_seconds": 60,
+      "account_cooldown_seconds": 3600,
+      "routes": {
+        "default": [
+          "luna",
+          "haiku",
+          "terra",
+          "sonnet"
+        ],
+        "digest": [
+          "luna",
+          "haiku",
+          "terra",
+          "sonnet"
+        ],
+        "grouping": [
+          "luna",
+          "haiku",
+          "terra",
+          "sonnet"
+        ],
+        "filter": [
+          "terra-medium",
+          "sonnet"
+        ],
+        "evidence": [
+          "terra",
+          "sonnet"
+        ],
+        "draft": [
+          "luna",
+          "haiku",
+          "terra",
+          "sonnet"
+        ],
+        "framing": [
+          "luna",
+          "haiku",
+          "terra",
+          "sonnet"
+        ],
+        "draft_repair": [
+          "terra",
+          "sonnet"
+        ],
+        "verification": [
+          "sonnet",
+          "terra"
+        ],
+        "coherence": [
+          "sonnet",
+          "terra"
+        ],
+        "membership": [
+          "sonnet",
+          "terra"
+        ],
+        "deduplication": [
+          "sonnet",
+          "terra"
+        ]
+      }
     }
   }
 }
